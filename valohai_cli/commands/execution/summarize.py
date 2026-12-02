@@ -1,3 +1,4 @@
+import sys
 from collections.abc import Sequence
 
 import click
@@ -14,6 +15,7 @@ def download_execution_data(project: Project, counters: Sequence[str]) -> dict[s
     with click.progressbar(
         IntegerRange.parse(counters).as_set(),
         label="fetching information",
+        file=sys.stderr,
     ) as counter_iter:
         for counter in counter_iter:
             execution = project.get_execution_from_counter(
