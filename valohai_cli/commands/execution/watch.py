@@ -19,7 +19,7 @@ from valohai_cli.utils.cli_utils import counter_argument
 class WatchTUI:
     status_styles: dict[str, dict] = {
         "started": {"fg": "blue", "bold": True},
-        "crashed": {"fg": "white", "bg": "red"},
+        "error": {"fg": "white", "bg": "red"},
         "stopped": {"fg": "red"},
         "complete": {"fg": "green", "bold": True},
     }

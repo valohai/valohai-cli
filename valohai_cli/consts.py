@@ -13,12 +13,12 @@ incomplete_execution_statuses = {
     "queued",
     "started",
     "stopping",
+    "stopping_hard",
 }
 
 complete_execution_statuses = {
     "complete",
     "error",
-    "crashed",
     "stopped",
 }
 
