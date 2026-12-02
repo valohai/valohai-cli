@@ -17,7 +17,7 @@ vh login --host http://localhost:8000
 Without `make`, the equivalent is:
 
 ```bash
-pip install -e .[test] prek
+uv pip install -e .[test] prek  # or `pip install ...`
 prek install
 ```
 
@@ -29,6 +29,8 @@ PyTest is used for running tests. Test dependencies are in the `test` extra in `
 make test
 # or just
 pytest
+# or, without setting up a virtualenv yourself
+uv run --extra=test pytest
 ```
 
 ## Linting

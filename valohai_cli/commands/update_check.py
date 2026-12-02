@@ -24,7 +24,8 @@ def update_check() -> None:
     if upgrade_status == "upgrade":
         click.secho(
             "\nGood news! An upgrade is available!\n"
-            "Run (e.g.) `pip install -U valohai-cli` to install the new version.",
+            "Run (e.g.) `uv tool upgrade valohai-cli`, `pipx upgrade valohai-cli` "
+            "or `pip install -U valohai-cli` to install the new version.",
             bold=True,
             fg="green",
         )
