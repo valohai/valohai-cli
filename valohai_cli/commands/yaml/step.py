@@ -34,8 +34,7 @@ def step(filenames: list[str], yaml: str | None) -> None:
     project = get_project()
     if project is None:
         info("no project linked - assuming files are in current directory.")
-        project = Project(data={}, directory=os.getcwd())
-        project.name = "YAML command simulated project"
+        project = Project(data={"name": "YAML command simulated project"}, directory=os.getcwd())
 
     config_path = project.get_config_filename(yaml_path=yaml)
     yaml = yaml or project.get_yaml_path()
