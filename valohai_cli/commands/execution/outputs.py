@@ -153,6 +153,11 @@ def watch(
             info("Execution has finished.")
             return
         time.sleep(1)
+        # Refetch by the resolved counter so `latest` keeps pointing at the same execution.
+        execution = project.get_execution_from_counter(
+            counter=execution["counter"],
+            params={"exclude": "outputs"},
+        )
 
 
 def filter_outputs(
