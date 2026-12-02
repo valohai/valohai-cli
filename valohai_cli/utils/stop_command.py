@@ -46,19 +46,21 @@ class StopCommand:
         """
         Get the list of entities to stop based on counters or --all flag.
         """
-        params: dict[str, Any] = {"project": project.id}
-
         if counters == ["latest"]:
             return [self.project_get_from_counter_method(project, "latest")]
 
         if counters:
-            params["counter"] = sorted(IntegerRange.parse(counters).as_set())
-        elif all:
-            params["status"] = "incomplete"
-        else:
+            # The list endpoint honours only one `counter` filter, so fetch each separately.
+            return [
+                self.project_get_from_counter_method(project, counter)
+                for counter in sorted(IntegerRange.parse(counters).as_set())
+            ]
+
+        if not all:
             warn(f"Nothing to stop (pass {self.counter_prefix}s or `--all`)")
             return []
 
+        params = {"project": project.id, "status": "incomplete"}
         data = request("get", self.api_endpoint, params=params).json()["results"]
         assert isinstance(data, list)
         return data

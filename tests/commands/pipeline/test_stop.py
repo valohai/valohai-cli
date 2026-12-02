@@ -16,11 +16,7 @@ def test_stop(runner, logged_in_and_linked, latest):
 
     with requests_mock.mock() as m:
         m.get(
-            "https://app.valohai.com/api/v0/pipelines/",
-            json={"results": [PIPELINE_DATA]},
-        )
-        m.get(
-            f'https://app.valohai.com/api/v0/pipelines/{PIPELINE_DATA["project"]["id"]}:latest/',
+            f'https://app.valohai.com/api/v0/pipelines/{PIPELINE_DATA["project"]["id"]}:{"latest" if latest else counter}/',
             json=PIPELINE_DATA,
         )
         m.post(f'{PIPELINE_DATA["url"]}stop/', json={"message": "OK"})
