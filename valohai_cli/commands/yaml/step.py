@@ -3,14 +3,12 @@ from __future__ import annotations
 import os
 
 import click
-from valohai.internals.merge import python_to_yaml_merge_strategy
-from valohai.internals.yaml import parse_config_from_source
-from valohai.yaml import config_to_yaml
 from valohai_yaml.objs.config import Config
 
 from valohai_cli.ctx import get_project
 from valohai_cli.messages import info
 from valohai_cli.models.project import Project
+from valohai_cli.utils import require_valohai_utils
 
 
 @click.command()
@@ -31,6 +29,7 @@ def step(filenames: list[str], yaml: str | None) -> None:
 
     :param filenames: Path(s) of the Python source code files.
     """
+    require_valohai_utils()
     project = get_project()
     if project is None:
         info("no project linked - assuming files are in current directory.")
@@ -70,6 +69,9 @@ def get_updated_config(source_path: str, project: Project, yaml_file: str | None
     :param project: Currently linked Valohai project
 
     """
+    from valohai.internals.merge import python_to_yaml_merge_strategy
+    from valohai.internals.yaml import parse_config_from_source
+
     old_config = get_current_config(project, yaml_file)
     new_config = parse_config_from_source(source_path, project.get_config_filename(yaml_file))
     if old_config:
@@ -89,6 +91,8 @@ def update_yaml_from_source(source_path: str, project: Project, yaml_file: str |
     :param project: Currently linked Valohai project
 
     """
+    from valohai.yaml import config_to_yaml
+
     old_config = get_current_config(project, yaml_file)
     new_config = get_updated_config(source_path, project, yaml_file)
     if old_config != new_config:

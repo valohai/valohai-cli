@@ -1,4 +1,5 @@
 import os
+import sys
 
 import pytest
 
@@ -50,3 +51,13 @@ def test_pipeline(runner, logged_in_and_linked, yaml_path):
     # Try the same update again
     rv = runner.invoke(pipeline, args, catch_exceptions=False)
     assert f"{yaml_path} already up-to-date." in rv.output
+
+
+def test_pipeline_requires_valohai_utils(runner, logged_in_and_linked, monkeypatch):
+    monkeypatch.setitem(sys.modules, "valohai", None)
+    source_path = os.path.join(get_project().directory, "mysnake.py")
+    with open(source_path, "w") as python_fp:
+        python_fp.write(PYTHON_SOURCE_DEFINING_PIPELINE)
+    rv = runner.invoke(pipeline, [source_path])
+    assert rv.exit_code == 1
+    assert "uv tool install 'valohai-cli[utils]'" in rv.output

@@ -59,6 +59,18 @@ $ source venv/bin/activate
 $ pip install -U valohai-cli
 ```
 
+### Optional extras
+
+The `vh yaml step` and `vh yaml pipeline` commands, which generate `valohai.yaml` configuration
+from Python source code, need [`valohai-utils`][valohai-utils].
+Install it with the `utils` extra:
+
+```bash
+$ uv tool install 'valohai-cli[utils]'  # or `pipx install` / `pip install` the same
+```
+
+or run it without installing with `uvx --from 'valohai-cli[utils]' vh ...`.
+
 ## Getting Started
 
 After you've installed the client, `vh` should work and you should see a description
@@ -68,6 +80,7 @@ See the [tutorial document](./TUTORIAL.md)!
 
 [vh]: https://valohai.com/
 [app]: https://app.valohai.com/
+[valohai-utils]: https://github.com/valohai/valohai-utils
 
 ## Developing
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import glob
+import importlib.util
 import os
 import random
 import re
@@ -12,6 +13,8 @@ from collections.abc import Callable, Iterable, Iterator
 from typing import Any, TypeVar
 
 import click
+
+from valohai_cli.exceptions import CLIException
 
 ansi_escape_re = re.compile(r"\x1B\[[0-?]*[ -/]*[@-~]")  # https://stackoverflow.com/a/14693789/51685
 control_character_re = re.compile(r"[\x00-\x1F\x7F\x80-\x9F]")
@@ -154,6 +157,16 @@ def parse_environment_variable_strings(
             continue
         environment_variables[key] = coerce(value.strip())
     return environment_variables
+
+
+def require_valohai_utils() -> None:
+    if importlib.util.find_spec("valohai") is None:
+        raise CLIException(
+            "This command requires the valohai-utils package, which is not installed.\n"
+            "Install valohai-cli with the `utils` extra, e.g. `uv tool install 'valohai-cli[utils]'`, "
+            "`pipx install --force 'valohai-cli[utils]'` or `pip install 'valohai-cli[utils]'`,\n"
+            "or run it without installing with `uvx --from 'valohai-cli[utils]' vh ...`.",
+        )
 
 
 def compact_dict(dct: dict) -> dict:
