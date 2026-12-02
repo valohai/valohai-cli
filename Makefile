@@ -23,4 +23,4 @@ lint:
 
 .PHONY: test
 test:
-	py.test -vvv --cov .
+	pytest -vvv --cov .
