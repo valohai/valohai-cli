@@ -56,7 +56,7 @@ def logs(counter: str, status: bool, stderr: bool, stdout: bool, stream: bool, a
             lm.update_execution()
             if lm.execution["status"] in complete_execution_statuses:
                 click.echo(
-                    f'The execution has finished (status {execution["status"]}); stopping stream.',
+                    f'The execution has finished (status {lm.execution["status"]}); stopping stream.',
                     err=True,
                 )
                 break
