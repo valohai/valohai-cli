@@ -310,15 +310,16 @@ def test_command_help(runner, logged_in_and_linked, patch_git, using_default_run
     assert "Input Options" in output
 
 
-def test_remote(run_test_setup, tmpdir):
+@pytest.mark.parametrize("key_text", ("ssh blarp blep", "ecdsa-sha2-nistp256 blarp blep"))
+def test_remote(run_test_setup, tmpdir, key_text):
     key = tmpdir.join("key.pub")
-    key.write_text("ssh blarp blep", "utf-8")
+    key.write_text(key_text, "utf-8")
     run_test_setup.args.append("--debug-port=8101")
     run_test_setup.args.append(f"--debug-key-file={key}")
     run_test_setup.run()
     assert run_test_setup.run_api_mock.last_create_execution_payload["runtime_config"] == {
         "remote_debug": {
-            "debug_key": "ssh blarp blep",
+            "debug_key": key_text,
             "debug_port": 8101,
         },
     }
