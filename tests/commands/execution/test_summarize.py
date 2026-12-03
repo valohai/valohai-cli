@@ -5,11 +5,13 @@ from valohai_cli.commands.execution.summarize import summarize
 
 def test_execution_summarize(runner, logged_in_and_linked):
     with get_execution_data_mock():
-        output = runner.invoke(
+        result = runner.invoke(
             summarize,
             [str(EXECUTION_DETAIL_DATA["counter"])],
             catch_exceptions=False,
-        ).output
+        )
+        output = result.output
+        assert "fetching information" not in result.stdout
         assert "777" in output
         assert "oispa" in output
         assert "beer" in output

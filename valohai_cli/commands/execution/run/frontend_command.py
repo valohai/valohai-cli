@@ -289,10 +289,10 @@ def run(
     if debug_port and debug_key_file:
         with open(debug_key_file) as file:
             key = file.read().strip()
-            if not key.startswith("ssh"):
+            if not key.startswith(("ssh", "ecdsa-sha2-")):
                 raise click.UsageError(
                     f"The public key read from {debug_key_file} "
-                    f"does not seem valid (it should start with `ssh`)",
+                    f"does not seem valid (it should start with `ssh` or `ecdsa-sha2-`)",
                 )
         runtime_config["remote_debug"] = {
             "debug_port": debug_port,

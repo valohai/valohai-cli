@@ -4,6 +4,7 @@ from collections.abc import Sequence
 import click
 
 from valohai_cli.api import request
+from valohai_cli.commands.execution.outputs import get_execution_outputs
 from valohai_cli.ctx import get_project
 from valohai_cli.exceptions import APIError
 from valohai_cli.messages import progress, success, warn
@@ -41,7 +42,7 @@ def delete_execution(project: Project, counter: int, purge_outputs: bool = False
             return False
         raise
     if purge_outputs:
-        for output_datum in execution.get("outputs", ()):
+        for output_datum in get_execution_outputs(execution):
             if not output_datum.get("purged"):
                 progress(f'#{execution["counter"]}: Purging output {output_datum["name"]}... ')
                 purge_url = f"/api/v0/data/{output_datum['id']}/purge/"
