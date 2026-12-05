@@ -29,7 +29,7 @@ jobs:
         with:
           enable-cache: false
           python-version: "${{ matrix.python-version }}"
-      - run: uv run --extra=test py.test -vvv --cov .
+      - run: uv run --extra=test pytest -vvv --cov .
         env:
           EMAIL: foo@example.com
           GIT_AUTHOR_NAME: Foo Bar

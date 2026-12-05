@@ -42,6 +42,12 @@ include = [
     "/valohai_cli",
 ]
 
+[tool.coverage.run]
+branch = true
+omit = [
+    "*site-packages*",
+]
+
 [tool.mypy]
 exclude = ".*test.*"
 
@@ -58,7 +64,7 @@ module = "requests_mock.*"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-norecursedirs = [".git", ".tox"]
+testpaths = ["tests"]
 markers = ["slow: marks tests as slow (deselect with '-m \"not slow\"')"]
 
 [tool.ruff]
