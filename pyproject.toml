@@ -17,7 +17,6 @@ dependencies = [
     "gitignorant>=0.4.0",
     "requests-toolbelt>=0.7.1",
     "requests>=2.0.0",
-    "valohai-utils>=0.5.0",
     "valohai-yaml>=0.51.0",
 ]
 
@@ -26,6 +25,10 @@ test = [
     "pytest-cov>=4.0",
     "pytest>=7.0",
     "requests-mock~=1.10",
+    "valohai-cli[utils]",
+]
+utils = [
+    "valohai-utils>=0.5.0",
 ]
 
 [project.scripts]

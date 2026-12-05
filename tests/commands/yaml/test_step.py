@@ -1,4 +1,5 @@
 import os
+import sys
 
 import pytest
 
@@ -39,3 +40,22 @@ def test_yaml(runner, logged_in_and_linked, yaml_path):
     # Try the same update again
     rv = runner.invoke(step, args, catch_exceptions=False)
     assert f"{yaml_path} already up-to-date." in rv.output
+
+
+def test_yaml_requires_valohai_utils(runner, logged_in_and_linked, monkeypatch):
+    monkeypatch.setitem(sys.modules, "valohai", None)
+    source_path = os.path.join(get_project().directory, "mysnake.py")
+    with open(source_path, "w") as python_fp:
+        python_fp.write(PYTHON_SOURCE_USING_VALOHAI_UTILS)
+    rv = runner.invoke(step, [source_path])
+    assert rv.exit_code == 1
+    assert "uv tool install 'valohai-cli[utils]'" in rv.output
+
+
+def test_yaml_without_linked_project(runner, logged_in, monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "mysnake.py").write_text(PYTHON_SOURCE_USING_VALOHAI_UTILS)
+    rv = runner.invoke(step, ["mysnake.py"])
+    assert "no project linked" in rv.output
+    assert "valohai.yaml generated." in rv.output
+    assert (tmp_path / "valohai.yaml").is_file()

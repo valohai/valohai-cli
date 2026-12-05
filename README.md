@@ -17,23 +17,37 @@ This is the command-line client for the [Valohai][vh] machine learning IaaS plat
 - If you still need to run on Python 3.8, version 0.33.0 was the last one to support it.
 - If you still need to run on Python 3.9, version 0.35.0 was the last one to support it.
 
-### System-wide or user-wide installation with pipx
+### System-wide or user-wide installation with uv
 
-The recommended way to install `valohai-cli` system-wide is to use [`pipx`][pipx], an
-utility to install and run Python applications in isolated environments.
-(If you're familiar with Node.js's `npx` tool, it's the same idea.)
-
+The recommended way to install `valohai-cli` system-wide is to use [`uv`][uv]'s tool support,
+which installs Python applications in isolated environments.
 This ensures that `valohai-cli`'s dependencies don't conflict with other Python packages.
 
-Once you have installed and configured `pipx` (see the link above), you can
+Once you have installed `uv` (see the link above), you can
 
 ```bash
-$ pipx install valohai-cli
+$ uv tool install valohai-cli
 ```
 
 and to upgrade it later on,
 
 ```bash
+$ uv tool upgrade valohai-cli
+```
+
+You can also run `vh` without installing it at all with `uvx`
+(if you're familiar with Node.js's `npx` tool, it's the same idea):
+
+```bash
+$ uvx --from valohai-cli vh --help
+```
+
+### System-wide or user-wide installation with pipx
+
+If you prefer [`pipx`][pipx], it works the same way:
+
+```bash
+$ pipx install valohai-cli
 $ pipx upgrade valohai-cli
 ```
 
@@ -51,13 +65,25 @@ The `-U` flag ensures that any present version is upgraded, too.
 
 ### Installation in a virtual environment
 
-If you prefer to install `valohai-cli` in a virtual environment, you can do so with `pip` as well.
+If you prefer to install `valohai-cli` in a virtual environment, you can do so with `uv` or `pip`.
 
 ```bash
-$ python3 -m venv venv
-$ source venv/bin/activate
-$ pip install -U valohai-cli
+$ uv venv
+$ source .venv/bin/activate
+$ uv pip install -U valohai-cli  # or `pip install -U valohai-cli`
 ```
+
+### Optional extras
+
+The `vh yaml step` and `vh yaml pipeline` commands, which generate `valohai.yaml` configuration
+from Python source code, need [`valohai-utils`][valohai-utils].
+Install it with the `utils` extra:
+
+```bash
+$ uv tool install 'valohai-cli[utils]'  # or `pipx install` / `pip install` the same
+```
+
+or run it without installing with `uvx --from 'valohai-cli[utils]' vh ...`.
 
 ## Getting Started
 
@@ -68,6 +94,7 @@ See the [tutorial document](./TUTORIAL.md)!
 
 [vh]: https://valohai.com/
 [app]: https://app.valohai.com/
+[valohai-utils]: https://github.com/valohai/valohai-utils
 
 ## Developing
 
@@ -100,3 +127,4 @@ make test
 ```
 
 [pipx]: https://github.com/pypa/pipx
+[uv]: https://docs.astral.sh/uv/

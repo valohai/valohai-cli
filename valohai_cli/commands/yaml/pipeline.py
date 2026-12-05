@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import click
-from valohai.internals.pipeline import get_pipeline_from_source
-from valohai.yaml import config_to_yaml
 
 from valohai_cli.ctx import get_project
 from valohai_cli.exceptions import ConfigurationError
 from valohai_cli.messages import error, info
+from valohai_cli.utils import require_valohai_utils
 
 
 @click.command()
@@ -28,6 +27,10 @@ def pipeline(filenames: list[str], yaml: str | None) -> None:
 
     :param filenames: Path(s) of the Python source code files.
     """
+    require_valohai_utils()
+    from valohai.internals.pipeline import get_pipeline_from_source
+    from valohai.yaml import config_to_yaml
+
     project = get_project(require=True)
     yaml_filename = project.get_config_filename(yaml_path=yaml)
     did_update = False
