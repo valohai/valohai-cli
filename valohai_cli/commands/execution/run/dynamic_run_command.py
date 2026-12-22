@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import collections
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from functools import cached_property
 from typing import Any
 
 import click
@@ -53,7 +54,7 @@ class RunCommand(click.Command):
         self,
         project: Project,
         step: Step,
-        commit: str,
+        commit: str | Callable[[], str],
         environment: str | None = None,
         image: str | None = None,
         title: str | None = None,
@@ -75,7 +76,7 @@ class RunCommand(click.Command):
         :param environment_variables:
         :param project: Project object
         :param step: YAML step object
-        :param commit: Commit identifier
+        :param commit: Commit identifier or a callback to resolve it when the step is executed
         :param environment: Environment identifier (slug or UUID)
         :param environment_variables: Mapping of environment variables
         :param tags: Tags to apply
@@ -89,7 +90,7 @@ class RunCommand(click.Command):
         assert isinstance(step, Step)
         self.project = project
         self.step = step
-        self.commit = commit
+        self._commit = commit
         self.environment = environment
         self.image = image
         self.watch = bool(watch)
@@ -132,6 +133,10 @@ class RunCommand(click.Command):
         for name, value in step.environment_variables.items():
             if name not in self.environment_variables and value.default is not None:
                 self.environment_variables[name] = value.default
+
+    @cached_property
+    def commit(self) -> str:
+        return self._commit() if callable(self._commit) else self._commit
 
     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
         opts_by_group = collections.defaultdict(list)

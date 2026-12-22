@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+from functools import partial
 from typing import Any
 
 import click
@@ -270,16 +271,6 @@ def run(
     matched_step = match_step(config, step_name)
     step = config.steps[matched_step]
 
-    commit = create_or_resolve_commit(
-        project,
-        commit=commit,
-        adhoc=adhoc,
-        allow_git_packaging=git_packaging,
-        include_untracked=include_untracked,
-        validate_adhoc_commit=validate_adhoc,
-        yaml_path=yaml,
-    )
-
     runtime_config = {}  # type: dict[str, Any]
 
     if bool(debug_port) ^ bool(debug_key_file):
@@ -344,7 +335,16 @@ def run(
     rc = RunCommand(
         project=project,
         step=step,
-        commit=commit,
+        commit=partial(
+            create_or_resolve_commit,
+            project,
+            commit=commit,
+            adhoc=adhoc,
+            allow_git_packaging=git_packaging,
+            include_untracked=include_untracked,
+            validate_adhoc_commit=validate_adhoc,
+            yaml_path=yaml,
+        ),
         environment=environment,
         open_browser=open_browser,
         watch=watch,
