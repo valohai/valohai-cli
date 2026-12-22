@@ -301,11 +301,16 @@ def test_run_help(runner, logged_in_and_linked):
     assert "Train model" in output
 
 
-def test_command_help(runner, logged_in_and_linked, patch_git, using_default_run_api_mock):
+@adhoc_mark
+def test_command_help(runner, logged_in_and_linked, patch_git, using_default_run_api_mock, adhoc):
     with open(get_project().get_config_filename(), "w") as yaml_fp:
         yaml_fp.write(CONFIG_YAML)
 
-    output = runner.invoke(run, ["Train model", "--help"], catch_exceptions=False).output
+    args = ["Train model", *(["--adhoc"] if adhoc else []), "--help"]
+    result = runner.invoke(run, args, catch_exceptions=False)
+    assert result.exit_code == 0, result.output
+    assert all(request.method == "GET" for request in using_default_run_api_mock.request_history)
+    output = result.output
     assert "Parameter Options" in output
     assert "Input Options" in output
 
