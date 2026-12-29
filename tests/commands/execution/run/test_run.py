@@ -371,3 +371,50 @@ def test_implicit_priority(run_test_setup, has_flag):
         assert payload["priority"] == 1
     else:
         assert "priority" not in payload
+
+
+def test_command_help_unlinked_project(runner):
+    from pathlib import Path
+
+    from valohai_cli.utils import get_project_directory
+
+    (Path(get_project_directory()) / "valohai.yaml").write_text(CONFIG_YAML, encoding="utf-8")
+
+    result = runner.invoke(run, ["Train model", "--help"], catch_exceptions=False)
+    assert result.exit_code == 0
+    assert "valohai.yaml" in result.output
+    assert "Parameter Options" in result.output
+    assert "Input Options" in result.output
+    assert "vh project link" in result.output
+
+
+def test_command_help_unlinked_project_custom_yaml(runner):
+    from pathlib import Path
+
+    from valohai_cli.utils import get_project_directory
+
+    (Path(get_project_directory()) / "custom.yaml").write_text(CONFIG_YAML, encoding="utf-8")
+
+    result = runner.invoke(run, ["--yaml", "custom.yaml", "Train model", "--help"], catch_exceptions=False)
+    assert result.exit_code == 0
+    assert "custom.yaml" in result.output
+    assert "Parameter Options" in result.output
+    assert "vh project link" in result.output
+
+
+def test_command_help_unlinked_project_missing_yaml(runner):
+    result = runner.invoke(run, ["Train model", "--help"])
+    assert result.exit_code != 0
+    assert "No project is linked" in result.output
+
+
+def test_command_help_linked_project_without_fetching_commit(runner, logged_in_and_linked):
+    with open(get_project().get_config_filename(), "w") as yaml_fp:
+        yaml_fp.write(CONFIG_YAML)
+
+    # No git repo / no API mocks: help should still succeed without resolving commits.
+    result = runner.invoke(run, ["Train model", "--help"], catch_exceptions=False)
+    assert result.exit_code == 0
+    assert "Parameter Options" in result.output
+    assert "Input Options" in result.output
+    assert "vh project link" not in result.output

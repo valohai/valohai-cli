@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Sequence
 from typing import Any
 
 import click
 
 from valohai_cli.ctx import get_project
+from valohai_cli.exceptions import NoProject
 from valohai_cli.messages import info
-from valohai_cli.utils import parse_environment_variable_strings
+from valohai_cli.models.project import Project
+from valohai_cli.utils import get_project_directory, parse_environment_variable_strings
 from valohai_cli.utils.cli_utils import TIME_LIMIT, PriorityHackCommand, priority_option
 from valohai_cli.utils.commits import create_or_resolve_commit
 
@@ -247,11 +250,11 @@ def run(
     Start an execution of a step.
     """
     # Having to explicitly compare to `--help` is slightly weird, but it's because of the nested command thing.
-    if step_name == "--help" or not step_name:
-        click.echo(ctx.get_help(), color=ctx.color)
-        print_step_list(ctx, commit)
+    if _handle_help_if_requested(ctx, step_name=step_name, args=args, commit=commit, yaml=yaml):
         ctx.exit()
         return
+    assert step_name is not None
+
     project = get_project(require=True)
     project.refresh_details()
 
@@ -362,6 +365,59 @@ def run(
     )
     with rc.make_context(rc.name, list(args), parent=ctx) as child_ctx:
         return rc.invoke(child_ctx)
+
+
+def _handle_help_if_requested(
+    ctx: click.Context,
+    *,
+    step_name: str | None,
+    args: Sequence[str],
+    commit: str | None,
+    yaml: str | None,
+) -> bool:
+    if step_name == "--help" or not step_name:
+        click.echo(ctx.get_help(), color=ctx.color)
+        print_step_list(ctx, commit)
+        return True
+    args_before_sep = args[: args.index("--")] if "--" in args else args
+    if any(arg in ctx.help_option_names for arg in args_before_sep):
+        print_step_help(ctx, step_name=step_name, commit=commit, yaml=yaml)
+        return True
+    return False
+
+
+def print_step_help(
+    ctx: click.Context,
+    *,
+    step_name: str,
+    commit: str | None,
+    yaml: str | None,
+) -> None:
+    linked_project = get_project(require=False)
+    if linked_project is not None:
+        project = linked_project
+        if not commit and project.is_remote:
+            commit = project.resolve_commits()[0]["identifier"]
+            info(f"Using remote project {project.name}'s newest commit {commit}")
+        config = project.get_config(commit_identifier=commit, yaml_path=yaml)
+    else:
+        used_yaml = yaml or "valohai.yaml"
+        info(f"No project is linked; reading step configuration from {used_yaml}.")
+        project = Project(data={"id": "", "name": ""}, directory=get_project_directory())
+        try:
+            config = project.get_config(commit_identifier=commit, yaml_path=used_yaml)
+        except FileNotFoundError as exc:
+            raise NoProject(
+                f"No project is linked to {project.directory} and {used_yaml} was not found.",
+            ) from exc
+
+    matched_step = match_step(config, step_name)
+    step = config.steps[matched_step]
+    rc = RunCommand(project=project, step=step, commit=commit or "")
+    with rc.make_context(rc.name, [], parent=ctx) as child_ctx:
+        click.echo(child_ctx.get_help(), color=child_ctx.color)
+    if linked_project is None:
+        info("To link a project to this directory, run `vh project link`.")
 
 
 def print_step_list(ctx: click.Context, commit: str | None) -> None:
